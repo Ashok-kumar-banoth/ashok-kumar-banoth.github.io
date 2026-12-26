@@ -1,0 +1,16 @@
+const base='https://github.com/Ashok-kumar-banoth/';
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const tags=s=>s.split(' · ').map(t=>'<span>'+esc(t)+'</span>').join('');
+function card(p,section){const [id,title,cat,label,repo,desc,approach,metric,context,test,tech]=p;return '<article class="project '+section+'"><p class="project-label">'+esc(label)+'</p><h3>'+esc(title)+'</h3><p class="project-desc">'+esc(desc)+'</p><div class="metric"><strong>'+esc(metric)+'</strong><p>'+esc(context)+'</p></div><div class="tech">'+tags(tech)+'</div><div class="card-bottom"><button type="button" data-project="'+id+'">Project details</button><a href="'+base+repo+'" target="_blank" rel="noopener">GitHub repository</a></div></article>'}
+document.querySelector('#ai-grid').innerHTML=projects.filter(p=>p[2]!=='SDE').map(p=>card(p,'ai')).join('');
+const sdeOrder=['scheduler','booking','judge','threads','knowledge','graph'];
+document.querySelector('#sde-grid').innerHTML=sdeOrder.map(id=>projects.find(p=>p[0]===id)).map(p=>card(p,'sde')).join('');
+document.querySelectorAll('.tags').forEach(t=>{t.innerHTML=t.textContent.split(' | ').map(s=>'<span>'+esc(s)+'</span>').join('')});
+const dialog=document.querySelector('#project-dialog');
+let previousFocus;
+document.querySelectorAll('[data-project]').forEach(b=>b.addEventListener('click',()=>{const p=projects.find(x=>x[0]===b.dataset.project);const [id,title,cat,label,repo,desc,approach,metric,context,test,tech,steps]=p;previousFocus=b;document.querySelector('#detail-category').textContent=label;document.querySelector('#detail-content').innerHTML='<h2 id="detail-title">'+esc(title)+'</h2><p>'+esc(desc)+'</p><h3>How it works</h3><div class="pipeline">'+steps.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div><p>'+esc(approach)+'</p><div class="detail-bench"><strong>'+esc(metric)+'</strong><p>'+esc(context)+'</p><p class="test">'+esc(test)+'</p></div><h3>Tech stack</h3><div class="tech">'+tags(tech)+'</div><a class="btn primary" href="'+base+repo+'" target="_blank" rel="noopener">View source on GitHub</a>';dialog.showModal()}));
+document.querySelector('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>previousFocus?.focus());
+function filter(which){document.querySelectorAll('[data-filter]').forEach(b=>{const on=b.dataset.filter===which;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelector('#ai').hidden=which==='sde';document.querySelector('#sde').hidden=which==='ai'}
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>filter(b.dataset.filter)));
+document.querySelectorAll('a[href="#ai"],a[href="#sde"]').forEach(a=>a.addEventListener('click',()=>filter('all')));
+const menu=document.querySelector('#menu'),nav=document.querySelector('#nav-links');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
